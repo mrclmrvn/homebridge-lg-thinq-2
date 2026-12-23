@@ -132,6 +132,21 @@ describe('v1 Helper transforms', () => {
     }));
   });
 
+  test('treats a raw Operation value of 0 as off when the enum mapping is missing', () => {
+    const model = createAcModel({
+      Operation: '0',
+      OpMode: '8',
+    });
+    model.enumName = jest.fn(() => null);
+
+    const snapshot = thinq1SnapshotForDeviceType('AC', model, model.decodeMonitor({}));
+
+    expect(snapshot).toEqual(expect.objectContaining({
+      'airState.operation': false,
+      'airState.opMode': 8,
+    }));
+  });
+
   test('marks transformed ThinQ1 snapshots online and preserves raw monitor data', () => {
     const decodedMonitor = {
       Operation: '1',

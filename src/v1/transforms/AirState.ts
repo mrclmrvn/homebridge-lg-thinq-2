@@ -10,9 +10,11 @@ export enum ACOperation {
 }
 
 export default function AirState(deviceModel: DeviceModel, decodedMonitor: any) {
+  const operation = decodedMonitor.Operation;
+  const isOperationOff = operation === false || operation === 0 || operation === '0';
   const airState: Record<string, any> = {
     'airState.opMode': parseInt(decodedMonitor.OpMode || '0') as number,
-    'airState.operation': lookupEnum(deviceModel, decodedMonitor, 'Operation') !== ACOperation.OFF,
+    'airState.operation': !isOperationOff && lookupEnum(deviceModel, decodedMonitor, 'Operation') !== ACOperation.OFF,
     'airState.tempState.current': parseFloat(decodedMonitor.TempCur || '0') as number,
     'airState.tempState.target': parseFloat(decodedMonitor.TempCfg || '0') as number,
     'airState.windStrength': parseInt(decodedMonitor.WindStrength || '0') as number,

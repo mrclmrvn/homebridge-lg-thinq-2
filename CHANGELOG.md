@@ -9,6 +9,10 @@
 * `thinq login` asks for the password and does not show it as you type. The username can be left out too, and is then asked. A password given on the command line still works, with a warning, because it stays in the shell history.
 * The sign-in requests are built by the plugin instead of the `qs` package, with exactly the same encoding (LG checks signatures made over some of them); a test compares both. The plugin now installs 77 packages instead of 84.
 
+### Air conditioner
+
+* Added ThinQ1 Energy Saver support for models that use operation mode `8`, and fixed powered-off ThinQ1 ACs reporting active from a stale operation mode.
+
 ## v2.0.21
 
 ### Real-time updates (MQTT)
