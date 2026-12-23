@@ -7,9 +7,10 @@ import Helper, {
 import { Device } from '../lib/Device.js';
 import { DeviceType } from '../lib/constants.js';
 import type { DeviceModel } from '../lib/DeviceModel.js';
+import AirState from './transforms/AirState.js';
 
 const createAcModel = (decodedMonitor: Record<string, unknown>, tempMin = 16) => ({
-  data: {},
+  data: { Value: { TempCfg: { default: '18' } } },
   decodeMonitor: jest.fn(() => decodedMonitor),
   enumName: jest.fn((key: string, value: unknown) => {
     if (key === 'Operation' && value === '0') {
@@ -112,6 +113,105 @@ describe('v1 Helper.prepareControlData', () => {
 });
 
 describe('v1 Helper transforms', () => {
+  test('initializes an empty ThinQ1 AC monitor as off using model temperature defaults', () => {
+    const snapshot = thinq1SnapshotForDeviceType('AC', createAcModel({}, 10.5), {});
+
+    expect(snapshot).toEqual(expect.objectContaining({
+      'airState.operation': false,
+      'airState.opMode': 0,
+      'airState.tempState.current': 10.5,
+      'airState.tempState.target': 18,
+      'airState.windStrength': 0,
+    }));
+  });
+
+  test.each([false, true])('preserves previous AC state when a monitor read is empty (power %s)', operation => {
+    const previous = {
+      'airState.operation': operation,
+      'airState.opMode': 8,
+      'airState.tempState.current': operation ? 24 : 26,
+      'airState.tempState.target': operation ? 23 : 25,
+      'airState.windStrength': operation ? 4 : 2,
+    };
+    const device = new Device({
+      deviceId: 'dev-ac',
+      alias: 'AC',
+      modelJsonUri: '',
+      deviceType: DeviceType.AC,
+      snapshot: { ...previous },
+    });
+    device.deviceModel = createAcModel({}, 10.5);
+
+    Helper.transform(device, {});
+
+    expect(device.snapshot).toEqual(expect.objectContaining(previous));
+  });
+
+  test('updates only values present in a partial AC monitor read', () => {
+    const previous = {
+      'airState.operation': false,
+      'airState.opMode': 8,
+      'airState.tempState.current': 26,
+      'airState.tempState.target': 25,
+      'airState.windStrength': 2,
+    };
+    const snapshot = thinq1SnapshotForDeviceType('AC', createAcModel({}, 10.5), { TempCur: '25.5' }, previous);
+
+    expect(snapshot).toEqual(expect.objectContaining({ ...previous, 'airState.tempState.current': 25.5 }));
+  });
+
+  test('retains previous numeric values for empty or invalid monitor fields and applies explicit zero values', () => {
+    const previous = {
+      'airState.operation': false,
+      'airState.opMode': 8,
+      'airState.tempState.target': 25,
+      'airState.windStrength': 2,
+    };
+    const model = createAcModel({});
+    const invalid = thinq1SnapshotForDeviceType('AC', model, {
+      Operation: '', OpMode: 'invalid', TempCfg: '', WindStrength: 'Infinity',
+    }, previous);
+    expect(invalid).toEqual(expect.objectContaining(previous));
+
+    const explicit = thinq1SnapshotForDeviceType('AC', model, {
+      Operation: '1', OpMode: '0', TempCfg: '22', WindStrength: '0',
+    }, previous);
+    expect(explicit).toEqual(expect.objectContaining({
+      'airState.operation': true,
+      'airState.opMode': 0,
+      'airState.tempState.target': 22,
+      'airState.windStrength': 0,
+    }));
+  });
+
+  test('uses zero when missing numeric values have neither a valid previous value nor a model default', () => {
+    const model = createAcModel({});
+    model.data.Value = {};
+    const snapshot = AirState(model, { OpMode: ' ', TempCfg: 'invalid', WindStrength: null }, {
+      'airState.operation': '1',
+      'airState.opMode': 'invalid',
+      'airState.tempState.target': null,
+      'airState.windStrength': Infinity,
+    });
+
+    expect(snapshot).toEqual(expect.objectContaining({
+      'airState.operation': false,
+      'airState.opMode': 0,
+      'airState.tempState.target': 0,
+      'airState.windStrength': 0,
+    }));
+  });
+
+  test('uses explicit operation transitions even without enum mappings', () => {
+    const model = createAcModel({});
+    model.enumName = jest.fn(() => null);
+    let previous: Record<string, unknown> = { 'airState.operation': false };
+    for (const [operation, expected] of [['1', true], ['256', true], ['257', true], ['0', false], [0, false], [false, false]] as const) {
+      previous = AirState(model, { Operation: operation }, previous);
+      expect(previous['airState.operation']).toBe(expected);
+    }
+  });
+
   test('selects a ThinQ1 snapshot transform by device type', () => {
     const model = createAcModel({
       Operation: '1',

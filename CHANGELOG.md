@@ -11,7 +11,7 @@
 
 ### Air conditioner
 
-* Added ThinQ1 Energy Saver support for models that use operation mode `8`, and fixed powered-off ThinQ1 ACs reporting active from a stale operation mode. Empty or invalid monitor readings now preserve the previous current temperature.
+* Added ThinQ1 Energy Saver support for models that use operation mode `8`, and fixed powered-off ThinQ1 ACs reporting active from a stale operation mode. Empty or partial monitor readings preserve the last power, mode, temperature and fan-speed values.
 
 ## v2.0.21
 
