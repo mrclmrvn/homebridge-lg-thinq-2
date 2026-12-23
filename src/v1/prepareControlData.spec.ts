@@ -8,7 +8,7 @@ import { Device } from '../lib/Device.js';
 import { DeviceType } from '../lib/constants.js';
 import type { DeviceModel } from '../lib/DeviceModel.js';
 
-const createAcModel = (decodedMonitor: Record<string, unknown>) => ({
+const createAcModel = (decodedMonitor: Record<string, unknown>, tempMin = 16) => ({
   data: {},
   decodeMonitor: jest.fn(() => decodedMonitor),
   enumName: jest.fn((key: string, value: unknown) => {
@@ -21,7 +21,7 @@ const createAcModel = (decodedMonitor: Record<string, unknown>) => ({
   value: jest.fn((key: string) => {
     if (key === 'TempCur' || key === 'TempCfg') {
       return {
-        min: 16,
+        min: tempMin,
         max: 30,
       };
     }
@@ -168,6 +168,49 @@ describe('v1 Helper transforms', () => {
     expect(device.data.online).toBe(true);
     expect(device.snapshot.online).toBe(true);
     expect(device.snapshot.raw).toBe(decodedMonitor);
+    expect(device.snapshot['airState.tempState.current']).toBe(25);
+  });
+
+  test.each([
+    { description: 'missing', tempValues: {} },
+    { description: 'zero', tempValues: { TempCur: '0' } },
+    { description: 'below the model minimum', tempValues: { TempCur: '10' } },
+  ])('preserves the previous current temperature when TempCur is $description', ({ tempValues }) => {
+    const decodedMonitor = {
+      Operation: '1',
+      OpMode: '0',
+      ...tempValues,
+    };
+    const device = new Device({
+      deviceId: 'dev-ac',
+      alias: 'AC',
+      modelJsonUri: '',
+      deviceType: DeviceType.AC,
+      snapshot: { 'airState.tempState.current': 22 },
+    } as any);
+    device.deviceModel = createAcModel(decodedMonitor, 10.5);
+
+    Helper.transform(device, null);
+
+    expect(device.snapshot['airState.tempState.current']).toBe(22);
+  });
+
+  test('updates current temperature when ThinQ1 reports a valid value', () => {
+    const device = new Device({
+      deviceId: 'dev-ac',
+      alias: 'AC',
+      modelJsonUri: '',
+      deviceType: DeviceType.AC,
+      snapshot: { 'airState.tempState.current': 22 },
+    } as any);
+    device.deviceModel = createAcModel({
+      Operation: '1',
+      OpMode: '0',
+      TempCur: '25',
+    }, 10.5);
+
+    Helper.transform(device, { encoded: 'valid-monitor' });
+
     expect(device.snapshot['airState.tempState.current']).toBe(25);
   });
 
