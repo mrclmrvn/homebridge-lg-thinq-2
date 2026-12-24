@@ -1207,12 +1207,24 @@ export default class AirConditioner extends BaseDevice {
    * @param value - A boolean indicating whether to enable or disable energy-saving mode.
    */
   async setEnergySaveActive(value: CharacteristicValue) {
+    this.requireDeviceOnline();
     const device: Device = this.accessory.context.device;
     if (this.hasThinQ1EnergySaveMode(device)) {
       try {
+        if (value && !this.Status.isPowerOn) {
+          await this.setActive(true);
+          if (!this.Status.isPowerOn) {
+            return;
+          }
+        }
+
         const opMode = value ? THINQ1_ENERGY_SAVE_MODE : OpMode.COOL;
-        await this.setOpMode(device.id, opMode);
+        const modeSucceeded = await this.setOpMode(device.id, opMode);
+        if (!modeSucceeded) {
+          return;
+        }
         device.data.snapshot['airState.opMode'] = opMode;
+        this.updateAccessoryStateCharacteristics();
         this.updateAccessoryenergySaveModeModelsCharacteristic();
       } catch (error) {
         this.logger.error('Error setting energy save mode:', describeError(error));

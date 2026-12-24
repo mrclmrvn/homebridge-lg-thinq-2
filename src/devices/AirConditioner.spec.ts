@@ -89,9 +89,11 @@ function createAirConditionerHarness(
           },
         },
       },
+      enumValue: jest.fn((_key: string, name: string) => name === '@AC_MAIN_OPERATION_OFF_W' ? '0' : '1'),
     },
   } as unknown as Device;
-  const thinq1DeviceControl = jest.fn<(...args: [Device, string, number]) => Promise<boolean>>().mockResolvedValue(true);
+  const thinq1DeviceControl = jest.fn<(...args: [Device, string, unknown]) => Promise<{ returnCd: string }>>()
+    .mockResolvedValue({ returnCd: '0000' });
   const deviceControl = jest.fn<(...args: [string, Record<string, any>]) => Promise<boolean>>().mockResolvedValue(true);
   const energySaveCharacteristic = { updateCharacteristic: jest.fn() };
   const buttonCharacteristic: any = { onGet: jest.fn(), onSet: jest.fn() };
@@ -103,6 +105,7 @@ function createAirConditionerHarness(
     getCharacteristic: jest.fn(() => buttonCharacteristic),
   };
   const ac = Object.create(platformType === 'thinq1' ? ThinQ1AirConditioner.prototype : AirConditioner.prototype) as any;
+  ac.controlQueue = Promise.resolve();
   ac.accessory = {
     context: { device },
     getService: jest.fn(() => null),
@@ -123,7 +126,7 @@ function createAirConditionerHarness(
     },
     ThinQ: { thinq1DeviceControl, deviceControl },
   };
-  ac.logger = { debug: jest.fn(), error: jest.fn() };
+  ac.logger = { debug: jest.fn(), error: jest.fn(), warn: jest.fn() };
   ac.energySaveModeModels = ['WINF_056905', 'RAC_056905'];
   ac.serviceEnergySaveMode = energySaveCharacteristic;
   ac.service = { updateCharacteristic: jest.fn() };
@@ -748,6 +751,101 @@ describe('ThinQ1 Energy Saver', () => {
     expect(harness.thinq1DeviceControl).toHaveBeenNthCalledWith(1, harness.device, 'OpMode', 8);
     expect(harness.thinq1DeviceControl).toHaveBeenNthCalledWith(2, harness.device, 'OpMode', 0);
     expect(harness.device.snapshot['airState.opMode']).toBe(0);
+  });
+
+  test('powers on and updates HomeKit state when ThinQ1 Active is turned on', async () => {
+    const harness = createAirConditionerHarness('thinq1', {
+      'airState.operation': false,
+      'airState.opMode': 8,
+    });
+
+    await harness.ac.setActive(true);
+
+    expect(harness.thinq1DeviceControl).toHaveBeenCalledWith(harness.device, 'Operation', '1');
+    expect(harness.device.snapshot['airState.operation']).toBe(1);
+    expect(harness.ac.service.updateCharacteristic).toHaveBeenCalledWith(
+      harness.ac.platform.Characteristic.Active,
+      harness.ac.platform.Characteristic.Active.ACTIVE,
+    );
+    expect(harness.ac.service.updateCharacteristic).toHaveBeenCalledWith(
+      harness.ac.platform.Characteristic.CurrentHeaterCoolerState,
+      harness.ac.platform.Characteristic.CurrentHeaterCoolerState.IDLE,
+    );
+  });
+
+  test('updates operation mode snapshot and HomeKit state for ThinQ1 target-state changes', async () => {
+    const harness = createAirConditionerHarness('thinq1', {
+      'airState.operation': true,
+      'airState.opMode': 8,
+    });
+    harness.ac.setTargetState = AirConditioner.prototype.setTargetState.bind(harness.ac);
+    harness.ac.updateAccessoryCharacteristic.mockImplementation(() => harness.ac.updateAccessoryStateCharacteristics());
+
+    await harness.ac.setTargetState(harness.ac.platform.Characteristic.TargetHeaterCoolerState.COOL);
+
+    expect(harness.thinq1DeviceControl).toHaveBeenCalledWith(harness.device, 'OpMode', 0);
+    expect(harness.device.snapshot['airState.opMode']).toBe(0);
+    expect(harness.ac.service.updateCharacteristic).toHaveBeenCalledWith(
+      harness.ac.platform.Characteristic.CurrentHeaterCoolerState,
+      harness.ac.platform.Characteristic.CurrentHeaterCoolerState.COOLING,
+    );
+  });
+
+  test('serializes concurrent ThinQ1 power and operation-mode commands', async () => {
+    const harness = createAirConditionerHarness('thinq1', {
+      'airState.operation': false,
+      'airState.opMode': 8,
+    });
+    let resolvePowerCommand!: (response: { returnCd: string }) => void;
+    harness.thinq1DeviceControl.mockImplementationOnce(() => new Promise(resolve => {
+      resolvePowerCommand = resolve;
+    }));
+
+    const powerCommand = harness.ac.setActive(true);
+    const modeCommand = harness.ac.setOpMode(harness.device.id, 0);
+    await Promise.resolve();
+
+    expect(harness.thinq1DeviceControl).toHaveBeenCalledTimes(1);
+    expect(harness.thinq1DeviceControl).toHaveBeenNthCalledWith(1, harness.device, 'Operation', '1');
+
+    resolvePowerCommand({ returnCd: '0000' });
+    await Promise.all([powerCommand, modeCommand]);
+
+    expect(harness.thinq1DeviceControl).toHaveBeenNthCalledWith(2, harness.device, 'OpMode', 0);
+    expect(harness.device.snapshot['airState.operation']).toBe(1);
+    expect(harness.device.snapshot['airState.opMode']).toBe(0);
+  });
+
+  test('does not optimistically update ThinQ1 Active when command acknowledgement fails', async () => {
+    const harness = createAirConditionerHarness('thinq1', {
+      'airState.operation': false,
+      'airState.opMode': 8,
+    });
+    harness.thinq1DeviceControl.mockResolvedValueOnce({ returnCd: '0101' });
+
+    await harness.ac.setActive(true);
+
+    expect(harness.device.snapshot['airState.operation']).toBe(false);
+    expect(harness.ac.service.updateCharacteristic).not.toHaveBeenCalled();
+    expect(harness.ac.logger.warn).toHaveBeenCalled();
+  });
+
+  test('turns the ThinQ1 AC on before setting Energy Saver when it was powered off', async () => {
+    const harness = createAirConditionerHarness('thinq1', {
+      'airState.operation': false,
+      'airState.opMode': 0,
+    });
+
+    await harness.ac.setEnergySaveActive(true);
+
+    expect(harness.thinq1DeviceControl).toHaveBeenNthCalledWith(1, harness.device, 'Operation', '1');
+    expect(harness.thinq1DeviceControl).toHaveBeenNthCalledWith(2, harness.device, 'OpMode', 8);
+    expect(harness.device.snapshot['airState.operation']).toBe(1);
+    expect(harness.device.snapshot['airState.opMode']).toBe(8);
+    expect(harness.ac.service.updateCharacteristic).toHaveBeenCalledWith(
+      harness.ac.platform.Characteristic.CurrentHeaterCoolerState,
+      harness.ac.platform.Characteristic.CurrentHeaterCoolerState.IDLE,
+    );
   });
 
   test('reports off when powered off with stale OpMode 8, and on when active in OpMode 8', () => {
