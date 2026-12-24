@@ -204,9 +204,9 @@ describe('v1 Helper transforms', () => {
 
   test('uses explicit operation transitions even without enum mappings', () => {
     const model = createAcModel({});
-    model.enumName = jest.fn(() => null);
+    model.enumName = jest.fn(() => '@AC_MAIN_OPERATION_OFF_W');
     let previous: Record<string, unknown> = { 'airState.operation': false };
-    for (const [operation, expected] of [['1', true], ['256', true], ['257', true], ['0', false], [0, false], [false, false]] as const) {
+    for (const [operation, expected] of [['1', true], ['256', true], ['257', true], [true, true], ['0', false], [0, false], [false, false]] as const) {
       previous = AirState(model, { Operation: operation }, previous);
       expect(previous['airState.operation']).toBe(expected);
     }

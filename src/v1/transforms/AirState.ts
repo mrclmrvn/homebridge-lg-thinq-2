@@ -26,6 +26,11 @@ export default function AirState(
   const hasOperation = operation !== undefined && operation !== null
     && (typeof operation !== 'string' || operation.trim() !== '');
   const isOperationOff = operation === false || operation === 0 || operation === '0';
+  const operationNumber = finiteNumber(operation);
+  const isExplicitOperationOn = operation === true
+    || operationNumber === 1
+    || operationNumber === 256
+    || operationNumber === 257;
   const previousOperation = previousSnapshot?.['airState.operation'];
   const opMode = finiteNumber(decodedMonitor.OpMode) ?? finiteNumber(previousSnapshot?.['airState.opMode']) ?? 0;
   const targetTemperatureRange = deviceModel.value('TempCfg') as RangeValue | null;
@@ -56,7 +61,7 @@ export default function AirState(
   const airState: Record<string, any> = {
     'airState.opMode': opMode,
     'airState.operation': hasOperation
-      ? !isOperationOff && lookupEnum(deviceModel, decodedMonitor, 'Operation') !== ACOperation.OFF
+      ? !isOperationOff && (isExplicitOperationOn || lookupEnum(deviceModel, decodedMonitor, 'Operation') !== ACOperation.OFF)
       : typeof previousOperation === 'boolean' ? previousOperation : false,
     'airState.tempState.current': currentTemperature,
     'airState.tempState.target': targetTemperature,
