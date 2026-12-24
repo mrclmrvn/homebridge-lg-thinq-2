@@ -589,6 +589,18 @@ describe('AirConditioner command mapping', () => {
       online: false,
     } as Device)).toBeNull();
 
+    expect(temperatureKeepAliveCommandForDevice({
+      id: 'ac-id',
+      online: true,
+      platform: 'thinq1',
+    } as Device)).toBeNull();
+
+    expect(temperatureKeepAliveCommandForDevice({
+      id: 'ac-id',
+      online: true,
+      platform: 'thinq2',
+    } as Device)).toEqual(expectedCommand);
+
     expect(isDeviceOnlineForHomeKit({ online: true } as Device)).toBe(true);
     expect(isDeviceOnlineForHomeKit({ online: undefined } as Device)).toBe(true);
     expect(isDeviceOnlineForHomeKit({ online: false } as Device)).toBe(false);

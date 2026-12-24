@@ -686,9 +686,9 @@ export function coolModeFeatureCommandFromState(
 }
 
 export function temperatureKeepAliveCommandForDevice(
-  device: Pick<Device, 'id' | 'online'>,
+  device: Pick<Device, 'id' | 'online' | 'platform'>,
 ): AirConditionerKeepAliveCommand | null {
-  if (!isDeviceOnlineForHomeKit(device)) {
+  if (device.platform === PlatformType.ThinQ1 || !isDeviceOnlineForHomeKit(device)) {
     return null;
   }
 
