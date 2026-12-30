@@ -14,7 +14,7 @@ Only the latest version of `homebridge-lg-thinq-2` receives security fixes. Plea
 
 **Do not report security problems in public issues or discussions.**
 
-Report them privately through GitHub: open the [Security tab](https://github.com/santiagosony/homebridge-lg-thinq-2/security) of this repository and choose **Report a vulnerability**.
+Report them privately through GitHub: open the [Security tab](https://github.com/mrclmrvn/homebridge-lg-thinq-2/security) of this repository and choose **Report a vulnerability**.
 
 Include:
 
