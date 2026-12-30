@@ -8,6 +8,7 @@
 * Updated repository and support links for the maintained fork.
 * Includes the sign-in and credential changes introduced in v2.0.22-beta.0.
 * CI now checks Linux, macOS, and Windows, as well as supported Homebridge versions.
+* Fixed ThinQ1 AC power state reverting after an empty monitor read and custom mode buttons updating after a rejected command.
 
 ## v2.0.22-beta.0
 
@@ -17,6 +18,14 @@
 * If the config still has a saved password, the settings show a notice with a **Remove saved password** button, and the Homebridge log shows a warning at startup. Configs with `"auth_mode": "account"` and no refresh token still sign in with the username and password, as before.
 * `thinq login` asks for the password and does not show it as you type. The username can be left out too, and is then asked. A password given on the command line still works, with a warning, because it stays in the shell history.
 * The sign-in requests are built by the plugin instead of the `qs` package, with exactly the same encoding (LG checks signatures made over some of them); a test compares both. The plugin now installs 77 packages instead of 84.
+
+### Air conditioner
+
+* Added ThinQ1 Energy Saver support for models that use operation mode `8`, and fixed powered-off ThinQ1 ACs reporting active from a stale operation mode. Empty or partial monitor readings preserve the last power, mode, temperature and fan-speed values. ThinQ1 power and operation-mode controls are serialized and update HomeKit state after command acknowledgement. The ThinQ2 AC keep-alive command is no longer sent to ThinQ1 models.
+
+### ThinQ1 monitoring
+
+* Handle monitor results returned as a work-list array, including renewing an expired monitoring session.
 
 ## v2.0.21
 
