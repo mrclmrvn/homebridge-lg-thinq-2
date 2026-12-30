@@ -56,7 +56,7 @@ Pull requests run the same checks on Node.js 22, 24, and 26 in GitHub Actions.
 
 ## Releases
 
-See [Releases](README.md#releases) in the README for release preparation. Automated publishing is not currently configured.
+See [Releases](README.md#releases) in the README for release preparation and npm trusted publishing.
 
 ## License
 

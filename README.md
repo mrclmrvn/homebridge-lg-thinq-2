@@ -316,9 +316,13 @@ To prepare a release:
 1. Add the changes to `CHANGELOG.md` under a new `## vX.Y.Z` heading.
 2. Update the version in `package.json` and `package-lock.json`, for example with `npm version patch --no-git-tag-version`.
 
-Automated publishing is not currently configured. A replacement OIDC publishing workflow is planned.
+Create a GitHub release for the matching version tag (`vX.Y.Z` or `X.Y.Z`). The
+[publish workflow](.github/workflows/publish.yml) publishes it to npm using OIDC
+trusted publishing. Prereleases use the npm `beta` tag; other releases use `latest`.
+The package maintainer must authorize `mrclmrvn/homebridge-lg-thinq-2` and
+`publish.yml` as a trusted publisher on npm, with direct publishing enabled.
 
-Most changes are released directly as a new version. Changes that are hard to test fully before release, such as replacing a core dependency or changing the sign-in, are first released as a beta (`X.Y.Z-beta.N`, npm tag `next`), which users install on purpose; the stable version follows once the beta works.
+Most changes are released directly as a new version. Changes that are hard to test fully before release, such as replacing a core dependency or changing the sign-in, are first released as a beta (`X.Y.Z-beta.N`, npm tag `beta`), which users install on purpose; the stable version follows once the beta works.
 
 ## Contributing and support
 
