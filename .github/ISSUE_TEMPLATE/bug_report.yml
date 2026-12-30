@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for reporting a problem. Before you continue:
-        - Update to the [latest version](https://www.npmjs.com/package/homebridge-lg-thinq-2) and check the [troubleshooting guide](https://github.com/mrclmrvn/homebridge-lg-thinq-2#troubleshooting).
+        - Update to the [latest version](https://www.npmjs.com/package/@mrclmrvn/homebridge-lg-thinq-v2) and check the [troubleshooting guide](https://github.com/mrclmrvn/homebridge-lg-thinq-2#troubleshooting).
         - Search the [existing issues](https://github.com/mrclmrvn/homebridge-lg-thinq-2/issues).
         - **Remove refresh tokens, passwords, and other personal data** from everything you paste.
   - type: textarea

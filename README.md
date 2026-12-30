@@ -5,11 +5,11 @@
 <h1 align="center">Homebridge LG ThinQ V2</h1>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/homebridge-lg-thinq-2"><img src="https://img.shields.io/npm/v/homebridge-lg-thinq-2?label=npm" alt="npm version"></a>
-  <a href="https://www.npmjs.com/package/homebridge-lg-thinq-2"><img src="https://img.shields.io/npm/dt/homebridge-lg-thinq-2" alt="npm downloads"></a>
+  <a href="https://www.npmjs.com/package/@mrclmrvn/homebridge-lg-thinq-v2"><img src="https://img.shields.io/npm/v/%40mrclmrvn%2Fhomebridge-lg-thinq-v2?label=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@mrclmrvn/homebridge-lg-thinq-v2"><img src="https://img.shields.io/npm/dt/%40mrclmrvn%2Fhomebridge-lg-thinq-v2" alt="npm downloads"></a>
   <a href="https://github.com/mrclmrvn/homebridge-lg-thinq-2/actions/workflows/build.yml"><img src="https://github.com/mrclmrvn/homebridge-lg-thinq-2/actions/workflows/build.yml/badge.svg" alt="CI status"></a>
-  <img src="https://img.shields.io/node/v/homebridge-lg-thinq-2" alt="Node.js version">
-  <a href="https://socket.dev/npm/package/homebridge-lg-thinq-2"><img src="https://socket.dev/api/badge/npm/package/homebridge-lg-thinq-2" alt="Socket security score"></a>
+  <img src="https://img.shields.io/node/v/%40mrclmrvn%2Fhomebridge-lg-thinq-v2" alt="Node.js version">
+  <a href="https://socket.dev/npm/package/@mrclmrvn/homebridge-lg-thinq-v2"><img src="https://socket.dev/api/badge/npm/package/%40mrclmrvn%2Fhomebridge-lg-thinq-v2" alt="Socket security score"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/mrclmrvn/homebridge-lg-thinq-2" alt="License: Apache-2.0"></a>
 </p>
 
@@ -31,7 +31,7 @@
 - [Supported devices](#supported-devices)
 - [Requirements](#requirements)
 - [Installation](#installation)
-- [Migrating from homebridge-lg-thinq](#migrating-from-homebridge-lg-thinq)
+- [Migrating from earlier plugins](#migrating-from-earlier-plugins)
 - [Configuration](#configuration)
 - [Troubleshooting](#troubleshooting)
 - [Command-line tool](#command-line-tool)
@@ -71,28 +71,28 @@ This plugin is not an official LG API client. It uses the same services as the L
 
 ## Installation
 
-Search for `homebridge-lg-thinq-2` in the **Plugins** page of the Homebridge UI and install it.
+Search for `@mrclmrvn/homebridge-lg-thinq-v2` in the **Plugins** page of the Homebridge UI and install it.
 
 To install it from the command line instead:
 
 ```sh
-npm install -g homebridge-lg-thinq-2
+npm install -g @mrclmrvn/homebridge-lg-thinq-v2
 ```
 
 Then follow the [configuration](#configuration) steps.
 
-## Migrating from homebridge-lg-thinq
+## Migrating from earlier plugins
 
 This plugin uses the same platform name (`LGThinQ`) and the same configuration format as the original plugin, so you can keep your existing configuration.
 
-1. Uninstall `homebridge-lg-thinq`, and choose to keep its configuration.
-2. Install `homebridge-lg-thinq-2`.
+1. Uninstall `homebridge-lg-thinq` or `homebridge-lg-thinq-2`, and choose to keep its configuration.
+2. Install `@mrclmrvn/homebridge-lg-thinq-v2`.
 3. Restart Homebridge.
 
 > [!WARNING]
-> Do not install both plugins at the same time: they register the same platform name.
+> Do not install these plugins at the same time: they register the same platform name.
 
-The device cache is stored in a new folder, so the first start can take a little longer while your devices are discovered again. HomeKit may treat the devices as new accessories, so check your rooms, scenes, and automations afterwards.
+This fork retains the device and MQTT cache directory used by `homebridge-lg-thinq-2`. When migrating from `homebridge-lg-thinq`, the device cache is stored in a different folder, so the first start can take longer. HomeKit may treat the devices as new accessories after either migration, so check your rooms, scenes, and automations afterwards.
 
 ## Configuration
 
@@ -119,7 +119,7 @@ The command opens LG's own sign-in page, so it works with Google, Apple, and Fac
 1. Run the command with your account's country and language, for example for Spain:
 
    ```sh
-   npx -y -p homebridge-lg-thinq-2 thinq -c ES -l es-ES auth
+   npx -y -p @mrclmrvn/homebridge-lg-thinq-v2 thinq -c ES -l es-ES auth
    ```
 
 2. Open the link that the command prints, and sign in to LG.
@@ -319,8 +319,11 @@ To prepare a release:
 Create a GitHub release for the matching version tag (`vX.Y.Z` or `X.Y.Z`). The
 [publish workflow](.github/workflows/publish.yml) publishes it to npm using OIDC
 trusted publishing. Prereleases use the npm `beta` tag; other releases use `latest`.
-The package maintainer must authorize `mrclmrvn/homebridge-lg-thinq-2` and
-`publish.yml` as a trusted publisher on npm, with direct publishing enabled.
+For the first release of a new npm package, a maintainer must publish it manually
+with `npm publish --access public`, then authorize `mrclmrvn/homebridge-lg-thinq-2`
+and `publish.yml` as a trusted publisher on npm, with direct publishing enabled.
+Do not trigger the workflow for an already-published version: npm does not allow
+republishing the same version.
 
 Most changes are released directly as a new version. Changes that are hard to test fully before release, such as replacing a core dependency or changing the sign-in, are first released as a beta (`X.Y.Z-beta.N`, npm tag `beta`), which users install on purpose; the stable version follows once the beta works.
 

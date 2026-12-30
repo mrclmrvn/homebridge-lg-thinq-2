@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest version of `homebridge-lg-thinq-2` receives security fixes. Please update before reporting a problem.
+Only the latest version of `@mrclmrvn/homebridge-lg-thinq-v2` receives security fixes. Please update before reporting a problem.
 
 | Version | Supported |
 | --- | --- |
