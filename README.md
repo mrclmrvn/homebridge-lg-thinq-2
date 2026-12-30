@@ -305,6 +305,10 @@ npm test
 | `npm run test:coverage` | Runs the tests with a coverage report, and fails if coverage drops below the thresholds in `jest.config.ts`. |
 | `npm run watch` | Builds, links the plugin into your local Homebridge, and rebuilds on changes. |
 
+CI runs lint, build, and coverage on Node.js 22, 24, and 26 across Linux, macOS,
+and Windows. It also builds and tests against Homebridge 1.11.2, 1.11.4, and
+2.0.0 on Node.js 22 and 24, and Homebridge 2.3.0 on Node.js 26.
+
 ### Releases
 
 Releases are automated with GitHub Actions:
