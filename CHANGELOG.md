@@ -1,5 +1,10 @@
 # Change Log
 
+## v2.0.23
+
+* Includes the sign-in and credential changes introduced in v2.0.22-beta.0.
+* CI now checks Linux, macOS, and Windows, as well as supported Homebridge versions.
+
 ## v2.0.22-beta.0
 
 ### Sign-in and credentials
