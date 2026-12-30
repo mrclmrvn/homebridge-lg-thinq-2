@@ -8,6 +8,7 @@
 * Updated repository and support links for the maintained fork.
 * Includes the sign-in and credential changes introduced in v2.0.22-beta.0.
 * CI now checks Linux, macOS, and Windows, as well as supported Homebridge versions.
+* Fixed ThinQ1 AC power state reverting after an empty monitor read and custom mode buttons updating after a rejected command.
 
 ## v2.0.22-beta.0
 

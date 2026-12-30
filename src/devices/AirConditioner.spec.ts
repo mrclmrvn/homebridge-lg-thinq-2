@@ -3,6 +3,7 @@ import { isDeviceOnlineForHomeKit } from '../baseDevice.js';
 import type { Device } from '../lib/Device.js';
 import AirConditioner from './AirConditioner.js';
 import ThinQ1AirConditioner from '../v1/devices/AC.js';
+import AirState from '../v1/transforms/AirState.js';
 import {
   ACModelType,
   ACStatus,
@@ -762,7 +763,7 @@ describe('ThinQ1 Energy Saver', () => {
     await harness.ac.setActive(true);
 
     expect(harness.thinq1DeviceControl).toHaveBeenCalledWith(harness.device, 'Operation', '1');
-    expect(harness.device.snapshot['airState.operation']).toBe(1);
+    expect(harness.device.snapshot['airState.operation']).toBe(true);
     expect(harness.ac.service.updateCharacteristic).toHaveBeenCalledWith(
       harness.ac.platform.Characteristic.Active,
       harness.ac.platform.Characteristic.Active.ACTIVE,
@@ -812,7 +813,7 @@ describe('ThinQ1 Energy Saver', () => {
     await Promise.all([powerCommand, modeCommand]);
 
     expect(harness.thinq1DeviceControl).toHaveBeenNthCalledWith(2, harness.device, 'OpMode', 0);
-    expect(harness.device.snapshot['airState.operation']).toBe(1);
+    expect(harness.device.snapshot['airState.operation']).toBe(true);
     expect(harness.device.snapshot['airState.opMode']).toBe(0);
   });
 
@@ -840,7 +841,7 @@ describe('ThinQ1 Energy Saver', () => {
 
     expect(harness.thinq1DeviceControl).toHaveBeenNthCalledWith(1, harness.device, 'Operation', '1');
     expect(harness.thinq1DeviceControl).toHaveBeenNthCalledWith(2, harness.device, 'OpMode', 8);
-    expect(harness.device.snapshot['airState.operation']).toBe(1);
+    expect(harness.device.snapshot['airState.operation']).toBe(true);
     expect(harness.device.snapshot['airState.opMode']).toBe(8);
     expect(harness.ac.service.updateCharacteristic).toHaveBeenCalledWith(
       harness.ac.platform.Characteristic.CurrentHeaterCoolerState,
@@ -906,6 +907,36 @@ describe('ThinQ1 Energy Saver', () => {
     expect(harness.thinq1DeviceControl).toHaveBeenNthCalledWith(2, harness.device, 'OpMode', 0);
   });
 
+  test.each([true, false])('preserves commanded power %s on an empty monitor read', async isOn => {
+    const harness = createAirConditionerHarness('thinq1', {
+      'airState.operation': !isOn,
+      'airState.opMode': 8,
+    });
+    harness.device.deviceModel.value = () => null;
+
+    await harness.ac.setActive(isOn);
+    const snapshot = AirState(harness.device.deviceModel, {}, harness.device.snapshot);
+
+    expect(snapshot['airState.operation']).toBe(isOn);
+  });
+
+  test.each([
+    { enabled: true, initialMode: 0 },
+    { enabled: false, initialMode: 8 },
+  ])('does not change custom button state when the ThinQ1 mode command fails (enabled: $enabled)', async ({ enabled, initialMode }) => {
+    const harness = createAirConditionerHarness('thinq1', {
+      'airState.operation': true,
+      'airState.opMode': initialMode,
+    });
+    harness.thinq1DeviceControl.mockResolvedValueOnce({ returnCd: '0101' });
+
+    await harness.ac.handleButtonOpmode(enabled, 8);
+
+    expect(harness.device.snapshot['airState.opMode']).toBe(initialMode);
+    expect(harness.ac.setTargetState).not.toHaveBeenCalled();
+    expect(harness.ac.logger.warn).toHaveBeenCalled();
+  });
+
   test('custom Energy Saver button reads off when the AC is powered off', () => {
     const harness = createAirConditionerHarness('thinq1', {
       'airState.operation': false,
@@ -936,4 +967,20 @@ test('ThinQ2 Energy Saver retains its existing power-save control', async () => 
     dataValue: 1,
   });
   expect(harness.thinq1DeviceControl).not.toHaveBeenCalled();
+});
+
+test.each([
+  { enabled: true, initialMode: 0, expectedMode: 8 },
+  { enabled: false, initialMode: 8, expectedMode: 0 },
+])('keeps existing ThinQ2 custom button behavior after a failed command (enabled: $enabled)', async ({ enabled, initialMode, expectedMode }) => {
+  const harness = createAirConditionerHarness('thinq2', {
+    'airState.operation': true,
+    'airState.opMode': initialMode,
+  });
+  harness.deviceControl.mockResolvedValueOnce(false);
+
+  await harness.ac.handleButtonOpmode(enabled, 8);
+
+  expect(harness.device.snapshot['airState.opMode']).toBe(expectedMode);
+  expect(harness.ac.setTargetState).toHaveBeenCalledTimes(enabled ? 0 : 1);
 });

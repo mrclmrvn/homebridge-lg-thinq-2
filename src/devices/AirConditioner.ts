@@ -1940,12 +1940,18 @@ export default class AirConditioner extends BaseDevice {
         && this.hasThinQ1EnergySaveMode(device)
         && !status.isPowerOn;
       if (status.opMode !== opMode || isInactiveThinQ1EnergySave) {
-        await this.setOpMode(this.accessory.context.device.id, opMode);
-        this.accessory.context.device.data.snapshot['airState.opMode'] = opMode;
+        const success = await this.setOpMode(device.id, opMode);
+        if (success || device.platform !== PlatformType.ThinQ1) {
+          device.data.snapshot['airState.opMode'] = opMode;
+        }
       }
     } else {
-      await this.setOpMode(this.accessory.context.device.id, OpMode.COOL);
-      this.accessory.context.device.data.snapshot['airState.opMode'] = OpMode.COOL;
+      const device = this.accessory.context.device;
+      const success = await this.setOpMode(device.id, OpMode.COOL);
+      if (!success && device.platform === PlatformType.ThinQ1) {
+        return;
+      }
+      device.data.snapshot['airState.opMode'] = OpMode.COOL;
       await this.setTargetState(this.currentTargetState);
     }
   }

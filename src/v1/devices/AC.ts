@@ -92,7 +92,7 @@ export default class AC extends AirConditioner {
         return;
       }
 
-      device.data.snapshot['airState.operation'] = isOn ? 1 : 0;
+      device.data.snapshot['airState.operation'] = isOn;
       this.updateAccessoryActiveCharacteristic();
       this.updateAccessoryStateCharacteristics();
     });
