@@ -1,4 +1,4 @@
-import { Categories } from 'homebridge';
+import type { API } from 'homebridge';
 import { Device } from './lib/Device.js';
 import AirPurifier from './devices/AirPurifier.js';
 import Refrigerator from './devices/Refrigerator.js';
@@ -15,6 +15,9 @@ import Oven from './devices/Oven.js';
 import Microwave from './devices/Microwave.js';
 import WasherDryer2 from './devices/WasherDryer2.js';
 import { fToC, cToF } from './utils/temperature.js';
+
+export type AccessoryCategories = Pick<API['hap']['Categories'],
+  'AIR_PURIFIER' | 'AIR_DEHUMIDIFIER' | 'AIR_CONDITIONER' | 'OTHER'>;
 
 /**
  * Platform Accessory
@@ -51,15 +54,15 @@ export class Helper {
     return null;
   }
 
-  public static category(device: Device) {
+  public static category(device: Device, categories: AccessoryCategories) {
     switch (device.type) {
-    case 'AIR_PURIFIER': return Categories.AIR_PURIFIER;
-    case 'DEHUMIDIFIER': return Categories.AIR_DEHUMIDIFIER;
-    case 'AC': return Categories.AIR_CONDITIONER;
+    case 'AIR_PURIFIER': return categories.AIR_PURIFIER;
+    case 'DEHUMIDIFIER': return categories.AIR_DEHUMIDIFIER;
+    case 'AC': return categories.AIR_CONDITIONER;
     case 'DISHWASHER': return 1/*Sprinkler*/;
     case 'OVEN': return 9/*Thermostat*/;
     case 'MICROWAVE': return 9/*air heater*/;
-    default: return Categories.OTHER;
+    default: return categories.OTHER;
     }
   }
 }

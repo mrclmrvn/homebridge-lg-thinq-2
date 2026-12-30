@@ -1,4 +1,5 @@
 import type {
+  API,
   Characteristic as CharacteristicType,
   WithUUID,
 } from 'homebridge';
@@ -6,13 +7,13 @@ import type {
 import TotalConsumption from './TotalConsumption.js';
 
 export default function characteristic(
-  Characteristic: typeof CharacteristicType,
+  hap: Pick<API['hap'], 'Characteristic' | 'Formats' | 'Perms'>,
 ): Record<
   | 'TotalConsumption',
   WithUUID<new () => CharacteristicType>
 > {
 
   return {
-    TotalConsumption: TotalConsumption(Characteristic),
+    TotalConsumption: TotalConsumption(hap),
   };
 }

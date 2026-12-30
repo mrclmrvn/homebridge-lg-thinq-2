@@ -3,6 +3,7 @@ name: CI - Build, Lint, Test
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 # Read-only token: this workflow only checks the code.
 permissions:
@@ -15,14 +16,15 @@ concurrency:
 
 jobs:
   build:
-    name: Node ${{ matrix.node-version }}
-    runs-on: ubuntu-latest
+    name: Node ${{ matrix.node-version }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
 
     strategy:
       fail-fast: false
       matrix:
         node-version: [22.x, 24.x, 26.x]
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
 
     steps:
       # Actions are pinned to commit SHAs; Dependabot keeps them up to date.
@@ -56,3 +58,47 @@ jobs:
         run: npm run test:coverage --silent
         env:
           CI: true
+
+  homebridge-compatibility:
+    name: Homebridge ${{ matrix.homebridge-version }} / Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Test the minimum supported releases and a representative 1.x release.
+        homebridge-version: ['1.11.2', '1.11.4', '2.0.0']
+        node-version: [22.x, 24.x]
+        include:
+          # Homebridge 2.3.0 is the first release supporting Node 26.
+          - homebridge-version: '2.3.0'
+            node-version: 26.x
+    env:
+      CI: true
+      HOMEBRIDGE_EXPECTED_VERSION: ${{ matrix.homebridge-version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js (with npm cache)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install locked development tools
+        run: npm ci --ignore-scripts
+
+      - name: Select Homebridge version
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund homebridge@${{ matrix.homebridge-version }}
+
+      - name: Verify selected Homebridge version
+        run: node -e "const actual = require('./node_modules/homebridge/package.json').version; const expected = process.env.HOMEBRIDGE_EXPECTED_VERSION; if (actual !== expected) throw new Error('Expected Homebridge ' + expected + ', got ' + actual); console.log('Homebridge ' + actual)"
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test -- --silent

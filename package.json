@@ -1,7 +1,7 @@
 {
-  "displayName": "Homebridge LG ThinQ 2",
-  "name": "homebridge-lg-thinq-2",
-  "version": "2.0.22-beta.0",
+  "displayName": "Homebridge LG ThinQ V2",
+  "name": "@mrclmrvn/homebridge-lg-thinq-v2",
+  "version": "2.0.23",
   "description": "Community-maintained continuation of homebridge-lg-thinq: a Homebridge plugin for controlling/monitoring LG ThinQ devices via the LG ThinQ platform.",
   "license": "Apache-2.0",
   "type": "module",
@@ -10,10 +10,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/santiagosony/homebridge-lg-thinq-2.git"
+    "url": "git+https://github.com/mrclmrvn/homebridge-lg-thinq-2.git"
   },
   "bugs": {
-    "url": "https://github.com/santiagosony/homebridge-lg-thinq-2/issues"
+    "url": "https://github.com/mrclmrvn/homebridge-lg-thinq-2/issues"
   },
   "engines": {
     "homebridge": "^1.11.2 || ^2.0.0",
@@ -68,7 +68,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.59.2"
   },
-  "homepage": "https://github.com/santiagosony/homebridge-lg-thinq-2#readme",
+  "homepage": "https://github.com/mrclmrvn/homebridge-lg-thinq-2#readme",
   "author": "santiagosony",
   "contributors": [
     "nVuln (original author, https://github.com/nVuln/homebridge-lg-thinq)"
