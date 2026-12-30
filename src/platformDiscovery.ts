@@ -1,5 +1,5 @@
 import type { Logging, PlatformConfig } from 'homebridge';
-import { Helper } from './helper.js';
+import { Helper, type AccessoryCategories } from './helper.js';
 import { NotConnectedError } from './errors/index.js';
 import type { Device } from './lib/Device.js';
 import { PlatformType } from './lib/constants.js';
@@ -28,10 +28,12 @@ export type PreparedDevice =
     reason: 'thinq1-disabled' | 'config-disabled' | 'setup-failed' | 'unsupported';
   };
 
-const defaultDeviceAccessoryResolver: DeviceAccessoryResolver = {
-  make: device => Helper.make(device) as DeviceAccessoryConstructor | null,
-  category: device => Helper.category(device),
-};
+export function createDeviceAccessoryResolver(categories: AccessoryCategories): DeviceAccessoryResolver {
+  return {
+    make: device => Helper.make(device) as DeviceAccessoryConstructor | null,
+    category: device => Helper.category(device, categories),
+  };
+}
 
 export function isRetryableDiscoveryError(err: unknown): boolean {
   return err instanceof NotConnectedError;
@@ -58,7 +60,7 @@ export async function prepareDiscoveredDevice(options: {
   enableThinQ1: boolean;
   thinq: DiscoveryThinQ;
   device: Device;
-  accessoryResolver?: DeviceAccessoryResolver;
+  accessoryResolver: DeviceAccessoryResolver;
 }): Promise<PreparedDevice> {
   const {
     log,
@@ -66,7 +68,7 @@ export async function prepareDiscoveredDevice(options: {
     enableThinQ1,
     thinq,
     device,
-    accessoryResolver = defaultDeviceAccessoryResolver,
+    accessoryResolver,
   } = options;
 
   if (!enableThinQ1 && device.platform === PlatformType.ThinQ1) {

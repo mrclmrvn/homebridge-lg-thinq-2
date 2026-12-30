@@ -2,6 +2,7 @@
 
 ## v2.0.23
 
+* Fixed compatibility with Homebridge 2.6 by using its supplied HAP values.
 * Renamed the plugin's display name to Homebridge LG ThinQ V2.
 * Updated repository and support links for the maintained fork.
 * Includes the sign-in and credential changes introduced in v2.0.22-beta.0.
