@@ -6,4 +6,7 @@ export const PLATFORM_NAME = 'LGThinQ';
 /**
  * This must match the name of your plugin as defined the package.json
  */
-export const PLUGIN_NAME = 'homebridge-lg-thinq-2';
+export const PLUGIN_NAME = '@mrclmrvn/homebridge-lg-thinq-v2';
+
+// Keep the previous storage directory so existing device and MQTT caches remain available.
+export const PLUGIN_STORAGE_DIR = 'homebridge-lg-thinq-2';

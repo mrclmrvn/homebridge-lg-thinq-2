@@ -1,16 +1,18 @@
 /* eslint-disable dot-notation */
 import Persist, { isPersistCacheMiss } from './Persist.js';
 import Fs from 'fs/promises';
+import OS from 'os';
 import Path from 'path';
 import { describe, test, beforeEach, afterEach, expect, jest } from '@jest/globals';
 
 describe('Persist', () => {
   let persist: Persist;
-  const mockDir = './mock-storage';
+  let root: string;
 
   beforeEach(async () => {
+    root = await Fs.mkdtemp(Path.join(OS.tmpdir(), 'lg-thinq-persist-test-'));
     jest.spyOn(Persist.prototype as any, 'migrateLegacyFiles').mockResolvedValue(undefined);
-    persist = new Persist(mockDir);
+    persist = new Persist(Path.join(root, 'devices'));
     await persist.init();
     jest.spyOn(persist['persist'], 'getItem').mockResolvedValue(null);
     jest.spyOn(persist['persist'], 'setItem').mockResolvedValue({ file: '', content: {} });
@@ -18,10 +20,10 @@ describe('Persist', () => {
   });
 
   afterEach(async () => {
+    persist['persist'].stopExpiredKeysInterval();
+    persist['persist'].stopWriteQueueInterval();
     jest.restoreAllMocks();
-    await Fs.rm(mockDir, { recursive: true, force: true }).catch(() => {});
-    const backupDir = Path.resolve(mockDir, '..', '_backups');
-    await Fs.rm(backupDir, { recursive: true, force: true }).catch(() => {});
+    await Fs.rm(root, { recursive: true, force: true });
   });
 
   test('should initialize storage', async () => {

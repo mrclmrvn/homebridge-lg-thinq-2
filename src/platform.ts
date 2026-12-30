@@ -25,6 +25,7 @@ import {
   refreshIntervalMs,
 } from './platformConfig.js';
 import {
+  createDeviceAccessoryResolver,
   DISCOVERY_RETRY_DELAY_MS,
   isRetryableDiscoveryError,
   prepareDiscoveredDevice,
@@ -74,7 +75,7 @@ export class LGThinQHomebridgePlatform implements DynamicPlatformPlugin {
   ) {
     this.Service = this.api.hap.Service;
     this.Characteristic = this.api.hap.Characteristic;
-    this.customCharacteristics = Characteristics(this.api.hap.Characteristic);
+    this.customCharacteristics = Characteristics(this.api.hap);
     this.events = new EventEmitter();
 
     this.enable_thinq1 = isThinQ1Enabled(config);
@@ -170,6 +171,12 @@ export class LGThinQHomebridgePlatform implements DynamicPlatformPlugin {
    */
   async discoverDevices() {
     const pendingIds = pendingAccessoryIds(this.accessories);
+    const accessoryResolver = createDeviceAccessoryResolver({
+      AIR_PURIFIER: this.api.hap.Categories.AIR_PURIFIER,
+      AIR_DEHUMIDIFIER: this.api.hap.Categories.AIR_DEHUMIDIFIER,
+      AIR_CONDITIONER: this.api.hap.Categories.AIR_CONDITIONER,
+      OTHER: this.api.hap.Categories.OTHER,
+    });
 
     const devices: Device[] = await this.ThinQ.devices();
 
@@ -188,6 +195,7 @@ export class LGThinQHomebridgePlatform implements DynamicPlatformPlugin {
         enableThinQ1: this.enable_thinq1,
         thinq: this.ThinQ,
         device,
+        accessoryResolver,
       });
       if (preparedDevice.status !== 'ready') {
         continue;

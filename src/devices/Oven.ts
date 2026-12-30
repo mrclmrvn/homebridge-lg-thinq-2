@@ -3,7 +3,7 @@
  */
 import { AccessoryContext, BaseDevice } from '../baseDevice.js';
 import { LGThinQHomebridgePlatform } from '../platform.js';
-import { Logger, Perms, PlatformAccessory, Service } from 'homebridge';
+import { Logger, PlatformAccessory, Service } from 'homebridge';
 import { DeviceModel } from '../lib/DeviceModel.js';
 import { Device } from '../lib/Device.js';
 import { normalizeBoolean, normalizeNumber } from '../utils/normalize.js';
@@ -1252,7 +1252,7 @@ export default class Oven extends BaseDevice {
     service.getCharacteristic(Characteristic.TargetHeaterCoolerState)
       .setProps({
         validValues: [Characteristic.TargetHeaterCoolerState.HEAT],
-        perms: [Perms.NOTIFY, Perms.PAIRED_READ],
+        perms: [this.platform.api.hap.Perms.NOTIFY, this.platform.api.hap.Perms.PAIRED_READ],
       });
   }
 

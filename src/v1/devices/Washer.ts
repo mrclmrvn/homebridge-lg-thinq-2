@@ -1,6 +1,6 @@
 import { default as WasherV2 } from '../../devices/WasherDryer.js';
 import { LGThinQHomebridgePlatform } from '../../platform.js';
-import { CharacteristicValue, Logger, Perms, PlatformAccessory } from 'homebridge';
+import { CharacteristicValue, Logger, PlatformAccessory } from 'homebridge';
 import { Device } from '../../lib/Device.js';
 import { AccessoryContext } from '../../baseDevice.js';
 
@@ -15,6 +15,7 @@ export default class Washer extends WasherV2 {
     const {
       Characteristic,
     } = this.platform;
+    const { Perms } = this.platform.api.hap;
 
     this.serviceWasherDryer?.getCharacteristic(Characteristic.Active).setProps({
       perms: [

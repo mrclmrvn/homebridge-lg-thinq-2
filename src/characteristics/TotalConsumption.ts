@@ -1,9 +1,9 @@
-import type { WithUUID, Characteristic } from 'homebridge';
-import { Formats, Perms } from 'homebridge'; // enum
+import type { API, WithUUID, Characteristic } from 'homebridge';
 
 export default function TotalConsumption(
-  DefaultCharacteristic: typeof Characteristic,
+  hap: Pick<API['hap'], 'Characteristic' | 'Formats' | 'Perms'>,
 ): WithUUID<new () => Characteristic> {
+  const { Characteristic: DefaultCharacteristic, Formats, Perms } = hap;
   return class TotalConsumption extends DefaultCharacteristic {
     // Eve Energy - Total consumption
     static readonly UUID = 'E863F10C-079E-48FF-8F27-9C2605A29F52';
