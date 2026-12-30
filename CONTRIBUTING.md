@@ -56,7 +56,7 @@ Pull requests run the same checks on Node.js 22, 24, and 26 in GitHub Actions.
 
 ## Releases
 
-Maintainers release new versions by updating the version in `package.json` and pushing to `main`. The publish workflow then publishes the package to npm and creates the GitHub release. See [Releases](README.md#releases) in the README.
+See [Releases](README.md#releases) in the README for release preparation. Automated publishing is not currently configured.
 
 ## License
 

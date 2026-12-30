@@ -311,13 +311,12 @@ and Windows. It also builds and tests against Homebridge 1.11.2, 1.11.4, and
 
 ### Releases
 
-Releases are automated with GitHub Actions:
+To prepare a release:
 
 1. Add the changes to `CHANGELOG.md` under a new `## vX.Y.Z` heading.
 2. Update the version in `package.json` and `package-lock.json`, for example with `npm version patch --no-git-tag-version`.
-3. Push to `main`.
 
-The [publish workflow](.github/workflows/publish.yml) then lints, builds, and tests the plugin, publishes it to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers) and provenance (no npm tokens are stored), and creates the `vX.Y.Z` tag and a GitHub release with the notes from the changelog. Pushes that do not change the version only run the checks.
+Automated publishing is not currently configured. A replacement OIDC publishing workflow is planned.
 
 Most changes are released directly as a new version. Changes that are hard to test fully before release, such as replacing a core dependency or changing the sign-in, are first released as a beta (`X.Y.Z-beta.N`, npm tag `next`), which users install on purpose; the stable version follows once the beta works.
 
