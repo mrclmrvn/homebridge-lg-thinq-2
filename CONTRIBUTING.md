@@ -45,7 +45,7 @@ The `sample/` folder has anonymized device data from the LG API, useful to write
 5. Add a short entry to `CHANGELOG.md` describing the change for users.
 6. Open a pull request and fill in the template.
 
-Pull requests run the same checks on Node.js 22, 24, and 26 in GitHub Actions.
+Pull requests and pushes to `main` run the same checks on Node.js 22, 24, and 26 in GitHub Actions. Other branch pushes run checks when a pull request is open; the workflow can also be started manually.
 
 ## Code style
 
